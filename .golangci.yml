@@ -1,0 +1,39 @@
+version: "2"
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - misspell
+    - revive
+    - gosec
+    - gocritic
+    - bodyclose
+    - gocyclo
+  
+  settings:
+    revive:
+      rules:
+        - name: exported
+          disabled: true
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+
+    misspell:
+      locale: US
+      locale: RU
+
+    gocyclo:
+      min-complexity: 15
+
+formatters:
+  enable:
+    - gofmt
+
+run:
+  timeout: 2m
