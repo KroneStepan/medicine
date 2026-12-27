@@ -26,7 +26,6 @@ linters:
 
     misspell:
       locale: US
-      locale: RU
 
     gocyclo:
       min-complexity: 15
