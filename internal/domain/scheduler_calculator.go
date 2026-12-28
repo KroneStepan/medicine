@@ -5,11 +5,7 @@ import (
 	"time"
 )
 
-func GenerateDailyTakings(schedule Schedule, date time.Time, loc *time.Location) ([]Taking, error) {
-	if loc == nil {
-		loc = time.UTC
-	}
-
+func GenerateDailyTakings(schedule Schedule, date time.Time) ([]Taking, error) {
 	if schedule.IntervalMinutes < 60 || schedule.IntervalMinutes > 1440 {
 		return []Taking{}, fmt.Errorf("interval must be between 60 and 1440 minutes, got %d", schedule.IntervalMinutes)
 	}
@@ -18,8 +14,8 @@ func GenerateDailyTakings(schedule Schedule, date time.Time, loc *time.Location)
 		return []Taking{}, fmt.Errorf("duration days must be positive, got %d", *schedule.DurationDays)
 	}
 
-	startDay := dayStart(schedule.StartedDate, loc)
-	requestedDay := dayStart(date, loc)
+	startDay := dayStart(schedule.StartedDate)
+	requestedDay := dayStart(date)
 
 	if requestedDay.Before(startDay) {
 		return []Taking{}, nil
@@ -36,16 +32,16 @@ func GenerateDailyTakings(schedule Schedule, date time.Time, loc *time.Location)
 
 	dayStartTime := time.Date(
 		requestedDay.Year(), requestedDay.Month(), requestedDay.Day(),
-		8, 0, 0, 0, loc,
+		8, 0, 0, 0, time.Local,
 	)
 	dayEndTime := time.Date(
 		requestedDay.Year(), requestedDay.Month(), requestedDay.Day(),
-		22, 0, 0, 0, loc,
+		22, 0, 0, 0, time.Local,
 	)
 
 	firstTaking := time.Date(
 		startDay.Year(), startDay.Month(), startDay.Day(),
-		8, 0, 0, 0, loc,
+		8, 0, 0, 0, time.Local,
 	)
 
 	result := make([]Taking, 0)
@@ -59,7 +55,7 @@ func GenerateDailyTakings(schedule Schedule, date time.Time, loc *time.Location)
 			break
 		}
 
-		if !rounded.Before(dayStartTime) && sameDay(rounded, requestedDay, loc) {
+		if !rounded.Before(dayStartTime) && sameDay(rounded, requestedDay) {
 			result = append(result, Taking{
 				PlannedAt: rounded,
 			})
@@ -71,13 +67,11 @@ func GenerateDailyTakings(schedule Schedule, date time.Time, loc *time.Location)
 	return result, nil
 }
 
-func dayStart(t time.Time, loc *time.Location) time.Time {
-	t = t.In(loc)
-	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, loc)
+func dayStart(t time.Time) time.Time {
+	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.Local)
 }
 
-func sameDay(a, b time.Time, loc *time.Location) bool {
-	a, b = a.In(loc), b.In(loc)
+func sameDay(a, b time.Time) bool {
 	return a.Year() == b.Year() && a.Month() == b.Month() && a.Day() == b.Day()
 }
 
@@ -88,9 +82,9 @@ func roundUpTo15Min(t time.Time) time.Time {
 		t = t.Truncate(time.Minute)
 	}
 
-	rem := t.Minute() % 15
-	if rem == 0 {
+	gap := t.Minute() % 15
+	if gap == 0 {
 		return t
 	}
-	return t.Add(time.Duration(15-rem) * time.Minute)
+	return t.Add(time.Duration(15-gap) * time.Minute)
 }

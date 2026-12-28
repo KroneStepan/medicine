@@ -39,6 +39,6 @@ type ScheduleResponse struct {
 	MedicationName  string           `json:"medication_name"`
 	IntervalMinutes int              `json:"interval_minutes"`
 	DurationDays    *int             `json:"duration_days"`
-	StartedAt       time.Time        `json:"started_at"`
+	StartedDate     time.Time        `json:"started_at"`
 	Takings         []TakingResponse `json:"takings"`
 }
