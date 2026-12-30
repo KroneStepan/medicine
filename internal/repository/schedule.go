@@ -18,7 +18,7 @@ func NewPostgresScheduleRepository(pool *Pool) *PostgresScheduleRepository {
 }
 
 func (r *PostgresScheduleRepository) Create(ctx context.Context, schedule domain.Schedule) (int, error) {
-	query := `insert into schedules (user_id, medication_name, interval_minutes, start_date, duration_days)
+	query := `insert into schedules (user_id, medication_name, interval_minutes, started_date, duration_days)
 	values ($1, $2, $3, $4, $5)
 	returning id`
 
@@ -43,7 +43,7 @@ func (r *PostgresScheduleRepository) GetIDsByUserID(ctx context.Context, userID 
 	}
 	defer rows.Close()
 
-	ids := make([]int, 0, 0)
+	ids := make([]int, 0)
 	var id int
 
 	for rows.Next() {
@@ -93,13 +93,13 @@ func (r *PostgresScheduleRepository) GetByUserID(ctx context.Context, userID int
 	}
 	defer rows.Close()
 
-	results := make([]domain.Schedule, 0, 0)
+	results := make([]domain.Schedule, 0)
 	var schedule domain.Schedule
 
 	for rows.Next() {
 		if err := rows.Scan(
 			&schedule.ID, &schedule.UserID, &schedule.MedicationName, &schedule.IntervalMinutes,
-			&schedule.StartedDate, &schedule.DurationDays,
+			&schedule.StartedDate, &schedule.DurationDays, &schedule.CreatedAt,
 		); err != nil {
 			return []domain.Schedule{}, fmt.Errorf("GetByUseID rows.Next failed: %w", err)
 		}

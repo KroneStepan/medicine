@@ -1,6 +1,6 @@
 include .env
 
-service-run:
+run:
 	@go run cmd/api/main.go
 
 lint:
@@ -11,7 +11,7 @@ migrate-create:
 		echo "Отсутствует необходимый параметр seq. Пример: make migrate-create name=init"; \
 		exit 1;\
 	fi; \
-	docker compose run --rm app-golang-migrate \
+	docker compose run --rm migrations \
 	create \
 	-ext sql \
 	-dir /migrations \
@@ -29,7 +29,7 @@ migrate-action:
 		echo "Отсутствует необходимый параметр action. Пример: make migrate-action action=up"; \
 		exit 1; \
 	fi; \
-	docker compose run --rm app-golang-migrate \
+	docker compose run --rm app \
 	-path /migrations \
-	-database postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@app-postgres:5432/${POSTGRES_DB}?sslmode=disable \
+	-database postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgresql:5432/${POSTGRES_DBNAME}?sslmode=${POSTGRES_SSLMODE} \
 	"$(action)"

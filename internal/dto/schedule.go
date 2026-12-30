@@ -7,7 +7,7 @@ type CreateScheduleRequest struct {
 	UserID          int    `json:"user_id" binding:"required"`
 	MedicationName  string `json:"medication_name" binding:"required"`
 	IntervalMinutes int    `json:"interval_minutes" binding:"required,min=60,max=1440"`
-	DurationDays    *int   `json:"duration_days" binding:"omietmpty,gt=0"`
+	DurationDays    *int   `json:"duration_days" binding:"omitempty,gt=0"`
 }
 
 // POST /schedule server->user

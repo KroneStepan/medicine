@@ -23,7 +23,7 @@ func Load() (Config, error) {
 	var config Config
 
 	if err := envconfig.Process("", &config); err != nil {
-		return Config{}, fmt.Errorf("process envconfig databse: %w", err)
+		return Config{}, fmt.Errorf("process envconfig database: %w", err)
 	}
 
 	if config.NextTakingsWindow <= 0 {
